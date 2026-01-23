@@ -1,0 +1,1568 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+const KnightRunner = () => {
+  const canvasRef = useRef(null);
+  const [gameState, setGameState] = useState('loading');
+  const [distance, setDistance] = useState(0);
+  const [score, setScore] = useState(0);
+
+  const imagesRef = useRef({
+    knightFrames: [],
+    knightThrustFrames: [],
+    ghostFrames: [],
+    grimReaperSheet: null,
+    ghostEnemySheet: null,
+    skeletonSheet: null,
+    pogoSheet: null,
+    tombstone1: null,
+    tombstone2: null,
+    tombstoneBroken: null,
+    sky: null,
+    grassRoad: null,
+    graves: null,
+    bones: null,
+    ground: null,
+    loaded: false
+  });
+
+  useEffect(() => {
+    const loadImages = async () => {
+      const knightUrls = [
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/112e99999_Knightrunning_0001.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/03b192f46_Knightrunning_0002.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/4ab365fa6_Knightrunning_0003.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/c0530b1ba_Knightrunning_0004.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/475e7aff8_Knightrunning_0005.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/ea60dbd5c_Knightrunning_0006.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/bc7023133_Knightrunning_0007.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/aa6f13288_Knightrunning_0008.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/d959da868_Knightrunning_0009.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/78896ccc7_Knightrunning_0010.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/241c3e45a_Knightrunning_0011.png'
+      ];
+
+      const knightThrustUrls = [
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/2c7a1006e_Knight_stabbing_0001.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/32932f192_Knight_stabbing_0002.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/ad04dd9fc_Knight_stabbing_0003.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/686ae0e31_Knight_stabbing_0004.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/bea07fd67_Knight_stabbing_0005.png'
+      ];
+
+      const ghostUrls = [
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/c91a40bb1_Ghost_Sprtiesheet_0001.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/b1c465051_Ghost_Sprtiesheet_0002.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/b16c0d534_Ghost_Sprtiesheet_0003.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/40a41b539_Ghost_Sprtiesheet_0004.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/cc872df92_Ghost_Sprtiesheet_0005.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/2c101533e_Ghost_Sprtiesheet_0006.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/92b6830e6_Ghost_Sprtiesheet_0007.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/39a6016c0_Ghost_Sprtiesheet_0008.png',
+        'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/407eb384a_Ghost_Sprtiesheet_0009.png'
+      ];
+
+      const knightFrames = knightUrls.map(url => {
+        const img = new Image();
+        img.src = url;
+        return img;
+      });
+
+      const knightThrustFrames = knightThrustUrls.map(url => {
+        const img = new Image();
+        img.src = url;
+        return img;
+      });
+
+      const ghostFrames = ghostUrls.map(url => {
+        const img = new Image();
+        img.src = url;
+        return img;
+      });
+
+      const tombstone1 = new Image();
+      tombstone1.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/92c2f03c0_download4.png';
+
+      const tombstone2 = new Image();
+      tombstone2.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/4a57929d4_download2.png';
+
+      const tombstoneBroken = new Image();
+      tombstoneBroken.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/357938753_download3.png';
+
+      const grimReaperSheet = new Image();
+      grimReaperSheet.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/17781629e_download5.png';
+
+      const ghostEnemySheet = new Image();
+      ghostEnemySheet.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/276e1b113_download7.png';
+
+      const skeletonSheet = new Image();
+      skeletonSheet.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/be1fb8373_download8.png';
+
+      const pogoSheet = new Image();
+      pogoSheet.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/f67ebab45_download9.png';
+
+      const sky = new Image();
+      sky.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/025ed464f_1.png';
+
+      const moon = new Image();
+      moon.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/b52cbe610_2.png';
+
+      const grassRoad = new Image();
+      grassRoad.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/5ac5c0f70_grassroad.png';
+
+      const graves = new Image();
+      graves.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/888c0b172_graves.png';
+
+      const bones = new Image();
+      bones.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/c62dae258_hillstrees.png';
+
+      const ground = new Image();
+      ground.src = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6969bea95fea0af4adb97d34/066b04c22_ground.png';
+
+      const crypt = new Image();
+      crypt.src = 'https://customer-assets.emergentagent.com/job_code-tweaker-6/artifacts/q2c2z8iv_crypt.png';
+
+      await Promise.all([
+        ...knightFrames.map(img => new Promise(resolve => img.onload = resolve)),
+        ...knightThrustFrames.map(img => new Promise(resolve => img.onload = resolve)),
+        ...ghostFrames.map(img => new Promise(resolve => img.onload = resolve)),
+        new Promise(resolve => tombstone1.onload = resolve),
+        new Promise(resolve => tombstone2.onload = resolve),
+        new Promise(resolve => tombstoneBroken.onload = resolve),
+        new Promise(resolve => grimReaperSheet.onload = resolve),
+        new Promise(resolve => ghostEnemySheet.onload = resolve),
+        new Promise(resolve => skeletonSheet.onload = resolve),
+        new Promise(resolve => pogoSheet.onload = resolve),
+        new Promise(resolve => sky.onload = resolve),
+        new Promise(resolve => moon.onload = resolve),
+        new Promise(resolve => grassRoad.onload = resolve),
+        new Promise(resolve => graves.onload = resolve),
+        new Promise(resolve => bones.onload = resolve),
+        new Promise(resolve => ground.onload = resolve),
+        new Promise(resolve => crypt.onload = resolve)
+        ]);
+
+      imagesRef.current.knightFrames = knightFrames;
+      imagesRef.current.knightThrustFrames = knightThrustFrames;
+      imagesRef.current.ghostFrames = ghostFrames;
+      imagesRef.current.grimReaperSheet = grimReaperSheet;
+      imagesRef.current.ghostEnemySheet = ghostEnemySheet;
+      imagesRef.current.skeletonSheet = skeletonSheet;
+      imagesRef.current.pogoSheet = pogoSheet;
+      imagesRef.current.tombstone1 = tombstone1;
+      imagesRef.current.tombstone2 = tombstone2;
+      imagesRef.current.tombstoneBroken = tombstoneBroken;
+      imagesRef.current.sky = sky;
+      imagesRef.current.moon = moon;
+      imagesRef.current.grassRoad = grassRoad;
+      imagesRef.current.graves = graves;
+      imagesRef.current.bones = bones;
+      imagesRef.current.ground = ground;
+      imagesRef.current.crypt = crypt;
+      imagesRef.current.loaded = true;
+
+      setGameState('knight');
+    };
+
+    loadImages();
+  }, []);
+
+  // Ground level constant - where platforms are drawn
+  const GROUND_Y = 500;
+  // Collision level - back to original
+  const COLLISION_Y = 500;
+  // Collision offset - how much to shrink from top of sprite for ground collision
+  const COLLISION_OFFSET = 70;
+  
+  // Object dimensions
+  const KNIGHT_HEIGHT = 140;
+  const SKELETON_HEIGHT = 140;
+  const TOMBSTONE_HEIGHT = 100;
+  const CRYPT_HEIGHT = 280;  // Much larger crypt
+  const CRYPT_WIDTH = 350;   // Much larger crypt width
+
+  const gameRef = useRef({
+    knight: {
+      x: 200,
+      y: GROUND_Y - KNIGHT_HEIGHT + COLLISION_OFFSET, // Same formula as other ground objects
+      vy: 0,
+      width: 140,
+      height: KNIGHT_HEIGHT,
+      onGround: true,
+      attacking: false,
+      attackTimer: 0,
+      animFrame: 0,
+      invincible: 60,
+      pogoCooldown: 0,
+      jumping: false,
+      downKeyHeld: false,
+      pogoActivated: false,
+      pogoReady: true,
+      spacePressed: false,
+      dashCooldown: 0,
+      dashing: false,
+      dashTimer: 0,
+      health: 3,
+      maxHealth: 3,
+      hasUsedGhost: false
+    },
+    ghost: {
+      x: 200,
+      y: 300,
+      width: 115,
+      height: 115,
+      dirX: 1,
+      dirY: 0,
+      shootCooldown: 0,
+      floatOffset: 0,
+      animFrame: 0,
+      state: 'intro',
+      introTimer: 30,
+      beingFlung: false,
+      flingProgress: 0
+    },
+    grimReaper: {
+      active: false,
+      x: 0,
+      y: 0,
+      timer: 0,
+      flingGhost: false
+    },
+    deathPosition: { x: 0, y: 0 },
+    camera: { x: 0 },
+    screenShake: { intensity: 0, duration: 0 },
+    scrollSpeed: 2.5, // Auto-scroll speed for runner gameplay
+    keys: {},
+    mouseX: 0,
+    mouseY: 0,
+    mouseDown: false,
+    platforms: [],
+    enemies: [],
+    obstacles: [],
+    destroyedObstacles: [],
+    projectiles: [],
+    particles: [],
+    distance: 0,
+    levelEndDistance: 2000,
+    animationFrameId: null,
+    currentMode: 'knight',
+    frame: 0,
+    // Store constants for use in game logic
+    GROUND_Y: 500,
+    COLLISION_Y: 500,
+    COLLISION_OFFSET: 70,
+    SKELETON_HEIGHT: 140,
+    TOMBSTONE_HEIGHT: 100,
+    CRYPT_HEIGHT: 280,
+    CRYPT_WIDTH: 350
+  });
+
+  useEffect(() => {
+    if (gameState === 'loading' || !imagesRef.current.loaded) return;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const game = gameRef.current;
+
+    ctx.imageSmoothingEnabled = false;
+
+    // PROCEDURAL GENERATION SYSTEM
+    // Track the furthest point we've generated content to
+    game.lastGeneratedX = 0;
+    game.spawnAheadDistance = 1000; // How far ahead to generate
+    game.minObstacleSpacing = 250;  // Minimum space between obstacles
+    game.minEnemySpacing = 400;     // Minimum space between enemies
+    
+    const initLevel = () => {
+      game.platforms = [];
+      game.enemies = [];
+      game.obstacles = [];
+      game.destroyedObstacles = [];
+      game.lastGeneratedX = 0;
+
+      const GROUND_Y = game.GROUND_Y;
+
+      // Generate initial ground platforms (these extend infinitely)
+      for (let i = 0; i < 20; i++) {
+        game.platforms.push({
+          x: i * 300,
+          y: GROUND_Y,
+          w: 300,
+          h: 200,
+          type: 'ground'
+        });
+      }
+
+      // Generate initial content ahead
+      generateProceduralContent(800);
+    };
+
+    // Procedural content generator
+    const generateProceduralContent = (upToX) => {
+      const GROUND_Y = game.GROUND_Y;
+      const COLLISION_OFFSET = game.COLLISION_OFFSET || 0;
+      
+      let currentX = game.lastGeneratedX;
+      
+      while (currentX < upToX) {
+        // Random spacing between spawns
+        const spacing = 200 + Math.random() * 300;
+        currentX += spacing;
+        
+        // Randomly decide what to spawn (or nothing)
+        const spawnRoll = Math.random();
+        
+        if (spawnRoll < 0.30) {
+          // Spawn tombstone (30% chance)
+          game.obstacles.push({
+            x: currentX,
+            y: GROUND_Y - game.TOMBSTONE_HEIGHT + COLLISION_OFFSET,
+            w: 80,
+            h: game.TOMBSTONE_HEIGHT,
+            type: 'tombstone',
+            variant: Math.random() > 0.5 ? 1 : 2
+          });
+        } else if (spawnRoll < 0.50) {
+          // Spawn skeleton enemy (20% chance)
+          game.enemies.push({
+            x: currentX,
+            y: GROUND_Y - game.SKELETON_HEIGHT + COLLISION_OFFSET,
+            w: 100,
+            h: game.SKELETON_HEIGHT,
+            type: 'skeleton',
+            vx: 0,
+            alive: true,
+            patrolStart: currentX - 100,
+            patrolEnd: currentX + 100,
+            animFrame: Math.random() * 100
+          });
+        } else if (spawnRoll < 0.70) {
+          // Spawn crypt (20% chance) - fresh implementation
+          // Crypt sits on ground same as tombstones, with extra offset to sit lower
+          const cryptHeight = 200; // Visual height
+          const cryptWidth = 150;  // Visual width (will use aspect ratio when drawing)
+          const cryptOffset = 100; // Extra offset to push crypt down to ground
+          game.obstacles.push({
+            x: currentX,
+            y: GROUND_Y - cryptHeight + COLLISION_OFFSET + cryptOffset,
+            w: cryptWidth,
+            h: cryptHeight,
+            type: 'crypt'
+          });
+          currentX += 200; // Spacing after crypt
+        } else if (spawnRoll < 0.80) {
+          // Spawn cluster of tombstones (10% chance)
+          for (let i = 0; i < 2 + Math.floor(Math.random() * 2); i++) {
+            game.obstacles.push({
+              x: currentX + i * 100,
+              y: GROUND_Y - game.TOMBSTONE_HEIGHT + COLLISION_OFFSET,
+              w: 80,
+              h: game.TOMBSTONE_HEIGHT,
+              type: 'tombstone',
+              variant: Math.random() > 0.5 ? 1 : 2
+            });
+          }
+          currentX += 200; // Extra spacing after cluster
+        }
+        // 20% chance of empty space (good for pacing)
+      }
+      
+      game.lastGeneratedX = currentX;
+    };
+
+    // Generate wraith enemies AND obstacles for ghost mode
+    const generateGhostModeContent = (upToX) => {
+      const GROUND_Y = game.GROUND_Y;
+      const COLLISION_OFFSET = game.COLLISION_OFFSET || 0;
+      let currentX = game.lastGeneratedX;
+      
+      while (currentX < upToX) {
+        const spacing = 300 + Math.random() * 400;
+        currentX += spacing;
+        
+        const spawnRoll = Math.random();
+        
+        // Spawn wraith enemy (40% chance)
+        if (spawnRoll < 0.4) {
+          game.enemies.push({
+            x: currentX,
+            y: 100 + Math.random() * 250,
+            w: 100,
+            h: 140,
+            type: 'wraith',
+            vx: (Math.random() > 0.5 ? 1 : -1) * 0.5,
+            alive: true,
+            patrolStart: currentX - 100,
+            patrolEnd: currentX + 100,
+            animFrame: Math.random() * 100
+          });
+        } 
+        // Spawn tombstone (30% chance) - ghost must avoid these too
+        else if (spawnRoll < 0.7) {
+          game.obstacles.push({
+            x: currentX,
+            y: GROUND_Y - game.TOMBSTONE_HEIGHT + COLLISION_OFFSET,
+            w: 80,
+            h: game.TOMBSTONE_HEIGHT,
+            type: 'tombstone',
+            variant: Math.random() > 0.5 ? 1 : 2
+          });
+        }
+        // Spawn crypt (15% chance) - fresh implementation
+        else if (spawnRoll < 0.85) {
+          const cryptHeight = 200;
+          const cryptWidth = 150;
+          const cryptOffset = 100; // Extra offset to push crypt down to ground
+          game.obstacles.push({
+            x: currentX,
+            y: GROUND_Y - cryptHeight + COLLISION_OFFSET + cryptOffset,
+            w: cryptWidth,
+            h: cryptHeight,
+            type: 'crypt'
+          });
+        }
+        // 15% empty space
+      }
+      
+      game.lastGeneratedX = currentX;
+    };
+
+    // Cleanup objects far behind the camera
+    const cleanupBehindCamera = () => {
+      const cleanupThreshold = game.camera.x - 500;
+      
+      game.obstacles = game.obstacles.filter(o => o.x > cleanupThreshold);
+      game.enemies = game.enemies.filter(e => e.x > cleanupThreshold);
+      game.destroyedObstacles = game.destroyedObstacles.filter(o => o.x > cleanupThreshold);
+      
+      // Extend ground platforms as needed
+      const lastPlatform = game.platforms[game.platforms.length - 1];
+      if (lastPlatform && lastPlatform.x < game.camera.x + 1500) {
+        game.platforms.push({
+          x: lastPlatform.x + 300,
+          y: game.GROUND_Y,
+          w: 300,
+          h: 200,
+          type: 'ground'
+        });
+      }
+      
+      // Remove platforms far behind
+      game.platforms = game.platforms.filter(p => p.x + p.w > cleanupThreshold);
+    };
+
+    initLevel();
+
+    const handleMouseMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      game.mouseX = e.clientX - rect.left;
+      game.mouseY = e.clientY - rect.top;
+    };
+
+    const handleMouseDown = (e) => {
+      game.mouseDown = true;
+
+      if (game.currentMode === 'knight' && !game.knight.attacking) {
+        game.knight.attacking = true;
+        game.knight.attackTimer = 20;
+      }
+    };
+
+    const handleMouseUp = (e) => {
+      game.mouseDown = false;
+    };
+
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mousedown', handleMouseDown);
+    canvas.addEventListener('mouseup', handleMouseUp);
+
+    const handleKeyDown = (e) => {
+      const key = e.key.toLowerCase();
+
+      if (['w', 's', 'arrowdown', 'arrowup', ' ', 'x', 'shift', 'z'].includes(key)) {
+        e.preventDefault();
+      }
+
+      game.keys[key] = true;
+
+      if (game.currentMode === 'knight') {
+        if (key === ' ' && !game.knight.spacePressed) {
+          game.knight.spacePressed = true;
+          if (game.knight.onGround) {
+            game.knight.vy = -10;
+            game.knight.onGround = false;
+            game.knight.jumping = true;
+          }
+        }
+
+        if ((key === 's' || key === 'arrowdown')) {
+          game.knight.downKeyHeld = true;
+        }
+
+        if (key === 'x' && !game.knight.attacking) {
+          game.knight.attacking = true;
+          game.knight.attackTimer = 20;
+        }
+
+        if ((key === 'shift' || key === 'z') && game.knight.dashCooldown === 0) {
+            game.knight.dashing = true;
+            game.knight.dashTimer = 10;
+            game.knight.dashCooldown = 60;
+            game.knight.invincible = 15;
+            createParticles(game.knight.x + 60, game.knight.y + 60, '#ffffff', 10);
+        }
+      }
+
+      if ((key === 'r') && (gameState === 'dead' || gameState === 'levelComplete')) {
+        game.knight = {
+          x: 200,
+          y: game.GROUND_Y - 140 + game.COLLISION_OFFSET, // Same formula as other ground objects
+          vy: 0,
+          width: 140,
+          height: 140,
+          onGround: true,
+          attacking: false,
+          attackTimer: 0,
+          animFrame: 0,
+          invincible: 60,
+          pogoCooldown: 0,
+          jumping: false,
+          downKeyHeld: false,
+          pogoActivated: false,
+          pogoReady: true,
+          spacePressed: false,
+          dashCooldown: 0,
+          dashing: false,
+          dashTimer: 0,
+          health: 3,
+          maxHealth: 3,
+          hasUsedGhost: false
+        };
+        game.ghost = {
+          x: 200,
+          y: 300,
+          width: 115,
+          height: 115,
+          dirX: 1,
+          dirY: 0,
+          shootCooldown: 0,
+          floatOffset: 0,
+          animFrame: 0,
+          state: 'intro',
+          introTimer: 30,
+          beingFlung: false,
+          flingProgress: 0
+        };
+        game.camera.x = 0;
+        game.distance = 0;
+        game.projectiles = [];
+        game.particles = [];
+        game.destroyedObstacles = [];
+        game.currentMode = 'knight';
+        game.grimReaper.active = false;
+        setDistance(0);
+        setScore(0);
+        setGameState('knight');
+        initLevel();
+      }
+    };
+
+    const handleKeyUp = (e) => {
+      const key = e.key.toLowerCase();
+      game.keys[key] = false;
+
+      if (key === ' ') {
+        game.knight.spacePressed = false;
+        game.knight.jumping = false;
+      }
+
+      if ((key === 's' || key === 'arrowdown')) {
+        game.knight.downKeyHeld = false;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    const updateKnight = () => {
+      const k = game.knight;
+
+      const isPressingDown = game.keys['s'] || game.keys['arrowdown'];
+
+      if (k.invincible > 0) k.invincible--;
+      if (k.pogoCooldown > 0) k.pogoCooldown--;
+      if (k.dashCooldown > 0) k.dashCooldown--;
+
+      if (k.dashing) {
+        k.dashTimer--;
+        k.x += 15;
+        k.vy = 0;
+        createParticles(k.x, k.y + k.height/2, '#00ffff', 2);
+
+        if (k.dashTimer <= 0) {
+            k.dashing = false;
+        }
+
+        game.camera.x = k.x - 200;
+        game.distance = Math.floor(k.x / 10);
+        setDistance(game.distance);
+        return;
+      }
+
+      if (!isPressingDown) {
+          k.pogoReady = true;
+          k.pogoActivated = false;
+      }
+
+      if (isPressingDown && k.pogoReady && !k.onGround && k.pogoCooldown === 0) {
+          k.jumping = false;
+          if (k.vy < 0) k.vy = 0;
+          k.pogoActivated = true;
+          k.pogoReady = false;
+      }
+
+      if (k.pogoActivated) {
+          k.vy += 1.2;
+      }
+
+      if (k.jumping && !k.pogoActivated && k.vy < 0 && k.vy > -11) {
+        k.vy -= 0.4;
+      }
+
+      k.vy += 0.65;
+      if (k.vy > 18) k.vy = 18;
+
+      k.y += k.vy;
+
+      // AUTO-SCROLL: Knight automatically moves forward
+      const autoScrollSpeed = game.scrollSpeed || 4;
+      k.x += autoScrollSpeed;
+
+      // Optional: Allow slight left/right adjustment (remove if you want pure auto-scroll)
+      // let moveSpeed = 2;
+      // if (game.keys['arrowleft'] || game.keys['a']) k.x -= moveSpeed;
+      // if (game.keys['arrowright'] || game.keys['d']) k.x += moveSpeed;
+
+      game.camera.x = k.x - 200;
+      game.distance = Math.floor(k.x / 10);
+      setDistance(game.distance);
+      k.animFrame++;
+
+      // PROCEDURAL GENERATION: Generate content ahead and cleanup behind
+      const generateAheadX = game.camera.x + game.spawnAheadDistance;
+      if (generateAheadX > game.lastGeneratedX) {
+        generateProceduralContent(generateAheadX);
+      }
+      cleanupBehindCamera();
+
+      k.onGround = false;
+
+      // Use COLLISION_OFFSET to shrink the collision from the top
+      // This makes the knight's "feet" land lower on the road visually
+      const collisionOffset = game.COLLISION_OFFSET || 0;
+      const effectiveHeight = k.height - collisionOffset;
+
+      game.platforms.forEach(p => {
+        // Check if knight's feet (with offset) are at or near ground level
+        // Increased tolerance to handle larger offsets
+        const knightBottom = k.y + k.height;
+        if (k.x + k.width > p.x &&
+            k.x < p.x + p.w &&
+            knightBottom >= p.y &&
+            knightBottom <= p.y + collisionOffset + 30 &&
+            k.vy >= 0) {
+          k.y = p.y - k.height + collisionOffset; // Same formula as spawn
+          k.vy = 0;
+          k.onGround = true;
+
+          if (k.pogoActivated) {
+            k.vy = -14;
+            k.pogoCooldown = 20;
+            k.onGround = false;
+            createParticles(k.x + 30, k.y + k.height, '#ffa500', 8);
+            k.pogoActivated = false;
+          }
+        }
+      });
+
+      if (k.attackTimer > 0) {
+        k.attackTimer--;
+        if (k.attackTimer === 0) k.attacking = false;
+      }
+
+      game.obstacles = game.obstacles.filter(o => {
+        // Use the obstacle's actual dimensions for collision
+        const hit = checkCollision(k.x, k.y, k.width, k.height, o.x, o.y, o.w, o.h);
+
+        if (game.currentMode === 'knight') {
+          // Check if knight is above the obstacle (for pogo bounce)
+          const bounceZone = o.type === 'crypt' ? o.h * 0.5 : 60;
+          const isAbove = k.y + k.height < o.y + bounceZone;
+          const isFalling = k.vy > 0;
+          const pogoHit = k.pogoActivated && hit && isAbove && isFalling;
+
+          if (o.type === 'crypt') {
+            // Crypt: Can bounce off top with pogo, side collision = damage
+            if (pogoHit) {
+              k.vy = -16; // Slight boost for pogo off crypt
+              k.pogoCooldown = 20;
+              k.pogoActivated = false;
+              createParticles(o.x + o.w / 2, o.y, '#ffa500', 12);
+              return true; // Keep the crypt
+            }
+            
+            // Side collision = damage + screen shake
+            if (!isAbove && hit && k.invincible === 0) {
+              game.screenShake = { intensity: 15, duration: 20 };
+              takeDamage();
+            }
+            return true; // Crypts are never destroyed
+          }
+
+          const attackReach = 60;
+          const attackHitbox = k.attacking ?
+            checkCollision(k.x, k.y, k.width + attackReach, k.height, o.x, o.y, o.w, o.h) : false;
+
+          if (pogoHit || (k.attacking && attackHitbox)) {
+            if (pogoHit) {
+              k.vy = -16;
+              k.pogoCooldown = 20;
+              k.pogoActivated = false;
+              createParticles(o.x + o.w / 2, o.y, '#ffa500', 8);
+            }
+            createParticles(o.x + 25, o.y, '#888888', 12);
+            game.destroyedObstacles.push({ x: o.x, y: o.y, w: o.w, h: o.h });
+            return false;
+          } else if (hit && k.invincible === 0) {
+            takeDamage();
+          }
+        }
+        return true;
+      });
+
+      if (k.invincible === 0) {
+        game.enemies.forEach(e => {
+          if (!e.alive) return;
+          const attackReach = 60;
+          const attackHitbox = k.attacking ?
+            checkCollision(k.x, k.y, k.width + attackReach, k.height, e.x, e.y, e.w, e.h) : false;
+          const hit = checkCollision(k.x, k.y, k.width, k.height, e.x, e.y, e.w, e.h);
+
+          if (game.currentMode === 'knight') {
+            const isAbove = k.y + k.height < e.y + e.h / 2;
+            const pogoHit = k.pogoActivated && isAbove;
+
+            if ((k.attacking && attackHitbox) || (pogoHit && hit)) {
+              e.alive = false;
+              createParticles(e.x + 25, e.y + 35, '#ff0000', 8);
+              setScore(s => s + 100);
+              if (pogoHit) {
+                k.vy = -16;
+                k.pogoCooldown = 20;
+                k.pogoActivated = false;
+              }
+            } else if (hit) {
+              takeDamage();
+            }
+          }
+        });
+
+        if (k.y > 600) takeDamage();
+      }
+
+      // Endless runner - no level end (comment out or remove if you want an end goal)
+      // if (game.distance >= game.levelEndDistance) setGameState('levelComplete');
+    };
+
+    const updateGhost = () => {
+      const g = game.ghost;
+
+      if (g.state === 'intro') {
+        g.introTimer--;
+        if (g.introTimer <= 0) {
+          g.state = 'flying';
+        }
+      }
+
+      const distanceToBody = Math.abs(g.x - game.deathPosition.x);
+
+      if (distanceToBody < 200 && g.state === 'flying') {
+        g.state = 'approaching';
+      }
+
+      let scrollSpeed = game.scrollSpeed;
+      if (g.state === 'approaching') {
+        const slowFactor = Math.max(0.2, distanceToBody / 200);
+        scrollSpeed *= slowFactor;
+      }
+
+      let moveY = 0;
+      if (game.keys['w']) moveY = -1;
+      if (game.keys['s']) moveY = 1;
+
+      g.x += scrollSpeed;
+      g.y += moveY * 4;
+
+      g.dirX = 1;
+      g.dirY = 0;
+
+      game.camera.x = g.x - 200;
+
+      g.y = Math.max(50, Math.min(550, g.y));
+
+      g.floatOffset = Math.sin(game.frame * 0.1) * 5;
+
+      g.animFrame++;
+
+      // PROCEDURAL GENERATION for ghost mode
+      const generateAheadX = game.camera.x + game.spawnAheadDistance;
+      if (generateAheadX > game.lastGeneratedX) {
+        generateGhostModeContent(generateAheadX);
+      }
+      cleanupBehindCamera();
+
+      if (g.shootCooldown > 0) g.shootCooldown--;
+
+      if ((game.mouseDown || game.keys['x']) && g.shootCooldown === 0) {
+        game.projectiles.push({
+          x: g.x + 25,
+          y: g.y + 25,
+          vx: 8,
+          vy: 0,
+          size: 10
+        });
+        g.shootCooldown = 15;
+      }
+
+      if (g.x >= game.deathPosition.x - 30 && g.x <= game.deathPosition.x + 30) {
+        // RESPAWN: Regenerate platforms around death position
+        const respawnX = game.deathPosition.x;
+        const GROUND_Y = game.GROUND_Y;
+        const COLLISION_OFFSET = game.COLLISION_OFFSET || 0;
+        
+        // Clear and regenerate platforms around respawn point
+        game.platforms = [];
+        const startPlatformX = Math.floor(respawnX / 300) * 300 - 600;
+        for (let i = 0; i < 20; i++) {
+          game.platforms.push({
+            x: startPlatformX + i * 300,
+            y: GROUND_Y,
+            w: 300,
+            h: 200,
+            type: 'ground'
+          });
+        }
+        
+        // Reset generation tracking to continue from respawn area
+        game.lastGeneratedX = respawnX + 500;
+
+        // Calculate proper knight position with collision offset
+        const knightY = GROUND_Y - game.knight.height + COLLISION_OFFSET;
+
+        game.knight.x = game.deathPosition.x;
+        game.knight.y = knightY;
+        game.knight.vy = 0;
+        game.knight.onGround = true;
+        game.knight.attacking = false;
+        game.knight.attackTimer = 0;
+        game.knight.invincible = 90;
+        game.knight.downKeyHeld = false;
+        game.knight.pogoActivated = false;
+        game.knight.pogoCooldown = 0;
+        game.knight.dashCooldown = 0;
+        game.knight.dashing = false;
+        game.knight.dashTimer = 0;
+        game.knight.health = 3;
+        game.knight.maxHealth = 3;
+        game.knight.hasUsedGhost = true;
+        game.camera.x = game.knight.x - 200;
+
+        // Clear enemies and obstacles near respawn for safety
+        game.enemies = game.enemies.filter(e => Math.abs(e.x - respawnX) > 400);
+        game.obstacles = game.obstacles.filter(o => Math.abs(o.x - respawnX) > 300);
+
+        createParticles(g.x + 25, g.y + 25, '#00ff00', 25);
+        createParticles(game.knight.x + 30, game.knight.y + 30, '#ffffff', 15);
+        createParticles(game.knight.x + 30, game.knight.y + 30, '#00ff88', 20);
+
+        game.ghost.x = 200;
+        game.ghost.y = 300;
+        game.ghost.state = 'intro';
+        game.ghost.introTimer = 30;
+        game.ghost.animFrame = 0;
+
+        game.currentMode = 'knight';
+        setGameState('knight');
+        return;
+      }
+
+      game.enemies.forEach(e => {
+        if (!e.alive) return;
+        if (checkCollision(g.x, g.y, g.width, g.height, e.x, e.y, e.w, e.h)) {
+          game.currentMode = 'dead';
+          setGameState('dead');
+        }
+      });
+
+      game.platforms.forEach(p => {
+        if (p.type === 'ground' && checkCollision(g.x, g.y, g.width, g.height, p.x, p.y, p.w, p.h)) {
+          game.currentMode = 'dead';
+          setGameState('dead');
+        }
+      });
+
+      game.obstacles.forEach(o => {
+        if (checkCollision(g.x, g.y, g.width, g.height, o.x, o.y, o.w, o.h)) {
+          game.currentMode = 'dead';
+          setGameState('dead');
+        }
+      });
+    };
+
+    const updateGrimReaper = () => {
+      game.grimReaper.timer--;
+
+      if (game.grimReaper.flingGhost && game.ghost.beingFlung) {
+        if (game.ghost.flingProgress < 30) {
+          game.ghost.y -= 3;
+          game.ghost.flingProgress++;
+        }
+        else if (game.ghost.flingProgress < 120) {
+          const startX = game.deathPosition.x;
+          const targetX = 200;
+          const progress = (game.ghost.flingProgress - 30) / 90;
+
+          game.ghost.x = startX + (targetX - startX) * progress;
+          game.ghost.y = game.deathPosition.y - 100 + Math.sin(progress * Math.PI) * -150;
+          game.ghost.flingProgress++;
+
+          game.camera.x = Math.max(0, game.ghost.x - 400);
+        }
+      }
+
+      if (game.grimReaper.timer <= 0) {
+        if (game.grimReaper.flingGhost) {
+          game.ghost.x = 200;
+          game.ghost.y = 300;
+          game.ghost.state = 'intro';
+          game.ghost.introTimer = 30;
+          game.ghost.animFrame = 0;
+          game.ghost.beingFlung = false;
+          game.ghost.flingProgress = 0;
+
+          game.camera.x = 0;
+
+          game.currentMode = 'ghost';
+          setGameState('ghost');
+          game.grimReaper.active = false;
+          game.grimReaper.flingGhost = false;
+        }
+      }
+    };
+
+    const takeDamage = () => {
+      const k = game.knight;
+
+      k.health--;
+      createParticles(k.x + 30, k.y + 30, '#ff0000', 10);
+
+      if (k.health <= 0) {
+        if (k.hasUsedGhost) {
+          game.currentMode = 'dead';
+          setGameState('dead');
+        } else {
+          game.deathPosition.x = k.x;
+          game.deathPosition.y = k.y;
+
+          game.ghost.x = k.x;
+          game.ghost.y = k.y;
+          game.ghost.beingFlung = true;
+          game.ghost.flingProgress = 0;
+          game.ghost.animFrame = 0;
+
+          game.grimReaper = {
+            active: true,
+            x: k.x,
+            y: k.y - 150,
+            timer: 120,
+            flingGhost: true
+          };
+
+          game.enemies = [];
+          game.projectiles = [];
+
+          game.currentMode = 'grimReaper';
+          setGameState('grimReaper');
+        }
+      } else {
+        k.invincible = 120;
+      }
+    };
+
+    const checkCollision = (x1, y1, w1, h1, x2, y2, w2, h2) => {
+      return x1 < x2 + w2 &&
+             x1 + w1 > x2 &&
+             y1 < y2 + h2 &&
+             y1 + h1 > y2;
+    };
+
+    const createParticles = (x, y, color, count) => {
+      for (let i = 0; i < count; i++) {
+        game.particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4 - 1,
+          color,
+          life: 30,
+          size: 4 + Math.random() * 4
+        });
+      }
+    };
+
+    const updateWorld = () => {
+      game.enemies.forEach(e => {
+        if (e.type === 'wraith' && e.alive) {
+          e.x += e.vx;
+          if (e.x <= e.patrolStart || e.x >= e.patrolEnd) {
+            e.vx *= -1;
+          }
+        }
+        e.animFrame++;
+      });
+
+      game.projectiles = game.projectiles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        let active = true;
+
+        game.enemies.forEach(e => {
+          if (e.alive && checkCollision(p.x, p.y, p.size, p.size, e.x, e.y, e.w, e.h)) {
+            e.alive = false;
+            active = false;
+            createParticles(e.x + 25, e.y + 35, '#00ff88', 10);
+            setScore(s => s + 50);
+          }
+        });
+
+        return active && p.x > game.camera.x - 50 && p.x < game.camera.x + 900;
+      });
+
+      game.particles = game.particles.filter(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.2;
+        p.life--;
+        return p.life > 0;
+      });
+    };
+
+    const drawPixel = (ctx, x, y, size, color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.floor(x), Math.floor(y), size, size);
+    };
+
+    const drawSkeleton = (ctx, x, y, frame) => {
+      const skeletonSheet = imagesRef.current.skeletonSheet;
+      if (!skeletonSheet) return;
+
+      const px = Math.floor(x);
+      const py = Math.floor(y);
+
+      const frameWidth = skeletonSheet.width / 4;
+      const frameHeight = skeletonSheet.height / 4;
+
+      const frameIndex = Math.floor(frame / 20) % 16;
+      const col = frameIndex % 4;
+      const row = Math.floor(frameIndex / 4);
+
+      ctx.drawImage(
+        skeletonSheet,
+        col * frameWidth,
+        row * frameHeight,
+        frameWidth,
+        frameHeight,
+        px,
+        py,
+        100,
+        140
+      );
+      };
+
+    const drawGhostEnemy = (ctx, x, y, frame) => {
+      const ghostEnemySheet = imagesRef.current.ghostEnemySheet;
+      if (!ghostEnemySheet) return;
+
+      const px = Math.floor(x);
+      const py = Math.floor(y);
+      const float = Math.sin(frame * 0.08) * 3;
+
+      const frameWidth = ghostEnemySheet.width / 4;
+      const frameHeight = ghostEnemySheet.height / 4;
+
+      const frameIndex = Math.floor(frame / 20) % 16;
+      const col = frameIndex % 4;
+      const row = Math.floor(frameIndex / 4);
+
+      ctx.drawImage(
+        ghostEnemySheet,
+        col * frameWidth,
+        row * frameHeight,
+        frameWidth,
+        frameHeight,
+        px,
+        py + float,
+        100,
+        140
+      );
+      };
+
+    const drawGrimReaper = (ctx, x, y, timer) => {
+      const grimReaperSheet = imagesRef.current.grimReaperSheet;
+      if (!grimReaperSheet) return;
+
+      const px = Math.floor(x);
+      const py = Math.floor(y);
+      const opacity = Math.min(1, (120 - timer) / 30);
+
+      ctx.globalAlpha = opacity;
+
+      const frameWidth = grimReaperSheet.width / 4;
+      const frameHeight = grimReaperSheet.height / 4;
+
+      const frameIndex = Math.floor((120 - timer) / 20) % 16;
+      const col = frameIndex % 4;
+      const row = Math.floor(frameIndex / 4);
+
+      const drawWidth = 100;
+      const drawHeight = 100;
+
+      ctx.drawImage(
+        grimReaperSheet,
+        col * frameWidth,
+        row * frameHeight,
+        frameWidth,
+        frameHeight,
+        px - drawWidth / 2,
+        py - drawHeight / 2,
+        drawWidth,
+        drawHeight
+      );
+
+      ctx.globalAlpha = 1;
+    };
+
+    const drawBackground = (ctx) => {
+      const cam = game.camera.x;
+      const { sky, moon, graves, bones } = imagesRef.current;
+
+      if (sky) {
+        ctx.drawImage(sky, -80, -60, 960, 720);
+      }
+
+      if (moon) {
+        const moonSize = 400;
+        const moonAspectRatio = moon.width / moon.height;
+        const moonWidth = moonSize * moonAspectRatio;
+        const moonHeight = moonSize;
+        ctx.drawImage(moon, 400, -100, moonWidth, moonHeight);
+      }
+
+      if (bones) {
+        const boneWidth = bones.width;
+        const boneHeight = bones.height;
+        const scale = 200 / boneHeight;
+        const scaledWidth = boneWidth * scale;
+        const scaledHeight = boneHeight * scale;
+        const startX = -((cam * 0.5) % scaledWidth);
+
+        for (let i = -1; i < Math.ceil(800 / scaledWidth) + 1; i++) {
+          ctx.drawImage(bones, startX + i * scaledWidth, 600 - scaledHeight - 80, scaledWidth, scaledHeight);
+        }
+      }
+
+      // Graves parallax layer - restored to original position
+      if (graves) {
+        const graveWidth = graves.width;
+        const graveHeight = graves.height;
+        const scale = 200 / graveHeight;
+        const scaledWidth = graveWidth * scale;
+        const scaledHeight = graveHeight * scale;
+        const startX = -((cam * 0.4) % scaledWidth);
+
+        for (let i = -1; i < Math.ceil(800 / scaledWidth) + 1; i++) {
+          ctx.drawImage(graves, startX + i * scaledWidth, 600 - scaledHeight, scaledWidth, scaledHeight);
+        }
+      }
+    };
+
+ const drawWorld = (ctx) => {
+      const cam = game.camera.x;
+      const { ground, grassRoad, crypt } = imagesRef.current;
+      const GROUND_Y = game.GROUND_Y;
+
+      // LAYER 1: Draw ground texture (very back)
+      game.platforms.forEach(p => {
+        if (p.x + p.w < cam - 100 || p.x > cam + 900) return;
+
+        if (p.type === 'ground') {
+          const xPos = p.x - cam;
+
+          if (ground) {
+            const groundWidth = ground.width;
+            const groundHeight = ground.height;
+            const scale = p.h / groundHeight;
+            const scaledWidth = groundWidth * scale;
+            const scaledHeight = groundHeight * scale;
+
+            for (let i = 0; i < Math.ceil(p.w / scaledWidth) + 1; i++) {
+              ctx.drawImage(ground, xPos + i * scaledWidth, p.y, scaledWidth, scaledHeight);
+            }
+          } else {
+            ctx.fillStyle = '#2a1a3a';
+            ctx.fillRect(xPos, p.y, p.w, p.h);
+          }
+        } else {
+          const px = Math.floor(p.x - cam);
+          const py = Math.floor(p.y);
+
+          for (let y = 0; y < p.h; y += 4) {
+            for (let x = 0; x < p.w; x += 4) {
+              const color = (x + y) % 8 === 0 ? '#5a4a6a' : '#4a3a5a';
+              drawPixel(ctx, px + x, py + y, 4, color);
+            }
+          }
+        }
+      });
+
+      // LAYER 2: Draw road
+      game.platforms.forEach(p => {
+        if (p.x + p.w < cam - 100 || p.x > cam + 900) return;
+        if (p.type === 'ground' && grassRoad) {
+          const xPos = p.x - cam;
+          const roadHeight = grassRoad.height;
+          const roadWidth = grassRoad.width;
+          const scale = 150 / roadHeight;
+          const scaledWidth = roadWidth * scale;
+          const scaledHeight = roadHeight * scale;
+          const yOffset = -40;
+
+          for (let i = 0; i < Math.ceil(p.w / scaledWidth) + 1; i++) {
+            ctx.drawImage(grassRoad, xPos + i * scaledWidth, p.y + yOffset, scaledWidth, scaledHeight);
+          }
+        }
+      });
+
+      // LAYER 3: Crypts will be drawn separately as foreground
+
+      // LAYER 4: Draw tombstones (in front of crypts)
+      const tombstone1 = imagesRef.current.tombstone1;
+      const tombstone2 = imagesRef.current.tombstone2;
+      const tombstoneBroken = imagesRef.current.tombstoneBroken;
+
+      game.obstacles.forEach(o => {
+        if (o.x + o.w < cam - 100 || o.x > cam + 900) return;
+        if (o.type !== 'crypt') {
+          const img = o.variant === 1 ? tombstone1 : tombstone2;
+          if (img) {
+            ctx.drawImage(img, o.x - cam, o.y, o.w, o.h);
+          }
+        }
+      });
+
+      game.destroyedObstacles.forEach(o => {
+        if (o.x + o.w < cam - 100 || o.x > cam + 900) return;
+        if (tombstoneBroken) {
+          ctx.drawImage(tombstoneBroken, o.x - cam, o.y + 40, o.w, o.h - 40);
+        }
+      });
+
+      game.enemies.forEach(e => {
+        if (!e.alive || e.x + e.w < cam - 100 || e.x > cam + 900) return;
+
+        if (e.type === 'skeleton') {
+          drawSkeleton(ctx, e.x - cam, e.y, e.animFrame);
+        } else {
+          drawGhostEnemy(ctx, e.x - cam, e.y, e.animFrame);
+        }
+      });
+
+      game.projectiles.forEach(p => {
+        const px = Math.floor(p.x - cam);
+        const py = Math.floor(p.y);
+
+        ctx.fillStyle = 'rgba(0, 255, 136, 0.3)';
+        ctx.fillRect(px - 8, py - 8, 20, 20);
+
+        drawPixel(ctx, px - 4, py - 4, 4, '#00ff88');
+        drawPixel(ctx, px, py - 4, 4, '#00ff88');
+        drawPixel(ctx, px + 4, py - 4, 4, '#00ff88');
+        drawPixel(ctx, px - 4, py, 4, '#00ff88');
+        drawPixel(ctx, px, py, 4, '#88ffcc');
+        drawPixel(ctx, px + 4, py, 4, '#00ff88');
+        drawPixel(ctx, px - 4, py + 4, 4, '#00ff88');
+        drawPixel(ctx, px, py + 4, 4, '#00ff88');
+        drawPixel(ctx, px + 4, py + 4, 4, '#00ff88');
+      });
+
+      game.particles.forEach(p => {
+        ctx.globalAlpha = p.life / 30;
+        ctx.fillStyle = p.color;
+        const px = Math.floor(p.x - cam);
+        const py = Math.floor(p.y);
+        ctx.fillRect(px, py, p.size, p.size);
+        ctx.globalAlpha = 1;
+      });
+
+      if (gameState === 'ghost') {
+        const dx = Math.floor(game.deathPosition.x - cam);
+        const dy = Math.floor(game.deathPosition.y);
+
+        const pulse = Math.sin(game.frame * 0.1) * 0.2 + 0.5;
+        ctx.fillStyle = `rgba(255, 215, 0, ${pulse * 0.3})`;
+        ctx.beginPath();
+        ctx.arc(dx + 30, dy + 30, 70, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.8)';
+        ctx.font = 'bold 20px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('↓', dx + 30, dy - 10);
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText('BODY', dx + 30, dy + 5);
+      }
+    };
+
+    // Draw crypts as foreground - called AFTER road is drawn
+    const drawCrypts = (ctx) => {
+      const cam = game.camera.x;
+      const crypt = imagesRef.current.crypt;
+      
+      if (!crypt) return;
+      
+      game.obstacles.forEach(o => {
+        if (o.x + o.w < cam - 100 || o.x > cam + 900) return;
+        if (o.type === 'crypt') {
+          // Draw crypt using natural aspect ratio based on height
+          const aspectRatio = crypt.width / crypt.height;
+          const drawHeight = o.h;
+          const drawWidth = drawHeight * aspectRatio;
+          // Center the crypt on its x position
+          const drawX = o.x - cam - (drawWidth - o.w) / 2;
+          ctx.drawImage(crypt, drawX, o.y, drawWidth, drawHeight);
+        }
+      });
+    };
+
+    const drawKnight = (ctx) => {
+      const k = game.knight;
+      const x = k.x - game.camera.x;
+      const y = k.y;
+      const knightFrames = imagesRef.current.knightFrames;
+      const knightThrustFrames = imagesRef.current.knightThrustFrames;
+      const pogoSheet = imagesRef.current.pogoSheet;
+      if (!knightFrames || knightFrames.length === 0) return;
+
+      ctx.save();
+      if (k.attacking && knightThrustFrames && knightThrustFrames.length > 0) {
+        const attackProgress = (20 - k.attackTimer) / 20;
+        const thrustFrameIndex = Math.min(Math.floor(attackProgress * knightThrustFrames.length), knightThrustFrames.length - 1);
+        ctx.drawImage(knightThrustFrames[thrustFrameIndex], x, y, k.width, k.height);
+      } else if (k.pogoActivated && pogoSheet) {
+        const frameWidth = pogoSheet.width / 2;
+        const frameHeight = pogoSheet.height / 2;
+        ctx.drawImage(pogoSheet, 0, frameHeight, frameWidth, frameHeight, x, y, k.width, k.height);
+      } else {
+        const frameIndex = Math.floor(k.animFrame / 12) % knightFrames.length;
+        ctx.drawImage(knightFrames[frameIndex], x, y, k.width, k.height);
+      }
+      ctx.restore();
+    };
+
+    const drawGhost = (ctx) => {
+      const g = game.ghost;
+      const x = g.x - game.camera.x;
+      const y = g.y + g.floatOffset;
+      const ghostFrames = imagesRef.current.ghostFrames;
+      if (!ghostFrames || ghostFrames.length === 0) return;
+
+      let frameIndex;
+      if (g.state === 'intro') frameIndex = Math.floor(g.animFrame / 15) % 2;
+      else if (g.state === 'approaching') frameIndex = 7 + (Math.floor(g.animFrame / 15) % 2);
+      else frameIndex = 2 + (Math.floor(g.animFrame / 15) % 5);
+
+      ctx.save();
+      ctx.shadowColor = '#00ff88';
+      ctx.shadowBlur = 20;
+      ctx.globalAlpha = 0.9;
+      ctx.drawImage(ghostFrames[frameIndex], x, y, g.width, g.height);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    };
+
+    const drawUI = (ctx) => {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+      ctx.fillRect(0, 0, 800, 100);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Distance: ${game.distance}m / ${game.levelEndDistance}m`, 20, 35);
+      ctx.fillText(`Score: ${score}`, 20, 65);
+
+      if (game.currentMode === 'knight') {
+        ctx.font = 'bold 20px monospace';
+        for (let i = 0; i < game.knight.maxHealth; i++) {
+          ctx.fillStyle = i < game.knight.health ? '#ff0000' : '#333333';
+          ctx.fillText('❤', 650 + i * 30, 35);
+        }
+      }
+
+      if (game.currentMode === 'ghost') {
+        ctx.fillStyle = '#00ff88';
+        ctx.font = 'bold 28px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('GHOST MODE', 400, 35);
+        ctx.font = '16px monospace';
+        ctx.fillText('Return to your body! | W/S: Move | Click/X: Shoot', 400, 65);
+      } else if (game.currentMode === 'knight') {
+        ctx.fillStyle = '#aaaaaa';
+        ctx.font = '14px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('Space: Jump | X: Attack | S/Down (air): Pogo | Shift/Z: Dash', 780, 85);
+      } else if (game.currentMode === 'grimReaper') {
+        ctx.fillStyle = '#ff0000';
+        ctx.font = 'bold 36px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Death claims you...', 400, 300);
+      }
+
+      if (gameState === 'levelComplete') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.fillRect(0, 0, 800, 600);
+        ctx.fillStyle = '#00ff00';
+        ctx.font = 'bold 48px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('LEVEL COMPLETE!', 400, 250);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '24px monospace';
+        ctx.fillText(`Final Score: ${score}`, 400, 300);
+        ctx.fillText('Press R to restart', 400, 350);
+      } else if (gameState === 'dead') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.fillRect(0, 0, 800, 600);
+        ctx.fillStyle = '#ff0000';
+        ctx.font = 'bold 48px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER', 400, 250);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '24px monospace';
+        ctx.fillText('You ran out of lives', 400, 300);
+        ctx.fillText(`Final Score: ${score}`, 400, 340);
+        ctx.fillText('Press R to restart', 400, 380);
+      }
+    };
+
+    const gameLoop = () => {
+      ctx.clearRect(0, 0, 800, 600);
+      
+      // Apply screen shake
+      ctx.save();
+      if (game.screenShake.duration > 0) {
+        const shakeX = (Math.random() - 0.5) * game.screenShake.intensity;
+        const shakeY = (Math.random() - 0.5) * game.screenShake.intensity;
+        ctx.translate(shakeX, shakeY);
+        game.screenShake.duration--;
+        if (game.screenShake.duration <= 0) {
+          game.screenShake.intensity = 0;
+        }
+      }
+      
+      drawBackground(ctx);
+
+      if (game.currentMode === 'knight') {
+        updateKnight();
+      } else if (game.currentMode === 'ghost') {
+        updateGhost();
+      } else if (game.currentMode === 'grimReaper') {
+        updateGrimReaper();
+        if (game.grimReaper.active) {
+          drawGrimReaper(ctx, game.grimReaper.x - game.camera.x, game.grimReaper.y, game.grimReaper.timer);
+        }
+      }
+
+      updateWorld();
+      drawWorld(ctx);
+      drawCrypts(ctx); // Draw crypts in foreground, after road
+
+      if (game.currentMode === 'knight') {
+        drawKnight(ctx);
+      } else if (game.currentMode === 'ghost') {
+        drawGhost(ctx);
+      } else if (game.currentMode === 'grimReaper' && game.ghost.beingFlung) {
+        drawGhost(ctx);
+      }
+
+      drawUI(ctx);
+      
+      ctx.restore(); // Restore from screen shake
+      
+      game.frame++;
+      game.animationFrameId = requestAnimationFrame(gameLoop);
+    };
+
+    gameLoop();
+
+    return () => {
+      if (game.animationFrameId) {
+        cancelAnimationFrame(game.animationFrameId);
+      }
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      canvas.removeEventListener('mousemove', handleMouseMove);
+      canvas.removeEventListener('mousedown', handleMouseDown);
+      canvas.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [gameState]);
+
+  if (gameState === 'loading') {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-900">
+        <div className="text-white text-2xl font-mono">Loading assets...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 p-4">
+      <div className="mb-4 text-center">
+        <h1 className="text-4xl font-bold text-white mb-2 font-mono">Knight's Descent: Graveyard</h1>
+        <p className="text-gray-300 text-lg">Your wife's soul was stolen by Satan. Begin your journey...</p>
+      </div>
+      <canvas
+        ref={canvasRef}
+        width={800}
+        height={600}
+        className="border-4 border-purple-600 shadow-2xl cursor-crosshair"
+        style={{ imageRendering: 'pixelated' }}
+        data-testid="game-canvas"
+      />
+      <div className="mt-6 text-center bg-gray-800 p-4 rounded-lg max-w-2xl">
+        <div className="grid grid-cols-2 gap-4 text-white">
+          <div>
+            <h3 className="font-bold text-lg mb-2 text-cyan-400 font-mono">Knight Controls</h3>
+            <p className="font-mono text-sm">Space: Jump</p>
+            <p className="font-mono text-sm">X: Attack</p>
+            <p className="font-mono text-sm">S/Down (air): Pogo</p>
+          </div>
+          <div>
+            <h3 className="font-bold text-lg mb-2 text-purple-400 font-mono">Ghost Controls</h3>
+            <p className="font-mono text-sm">W/S: Move</p>
+            <p className="font-mono text-sm">Click or X: Shoot</p>
+            <p className="font-mono text-sm">Get back to body!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default KnightRunner;
